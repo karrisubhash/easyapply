@@ -50,8 +50,10 @@ const PYTHON =
   process.env.E2E_PYTHON ?? resolve(API_DIR, process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python");
 
 export const REAL = {
+  // EXT_E2E_DATABASE_URL points it at your own server; the fallback is the
+  // stock postgres/postgres login on localhost, never anybody's real password.
   databaseUrl:
-    process.env.EXT_E2E_DATABASE_URL ?? "postgresql+psycopg://postgres:subhash@localhost:5432/easyapply_ext_e2e",
+    process.env.EXT_E2E_DATABASE_URL ?? "postgresql+psycopg://postgres:postgres@localhost:5432/easyapply_ext_e2e",
   apiPort: Number(process.env.EXT_E2E_API_PORT ?? 8300),
   webPort: Number(process.env.EXT_E2E_WEB_PORT ?? 3300),
   distDir: ".next-ext-e2e",

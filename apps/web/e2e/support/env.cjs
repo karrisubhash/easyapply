@@ -27,10 +27,13 @@ const ARTIFACTS = resolve(__dirname, "../.artifacts");
 
 const E2E = {
   /** Its own database. `_e2e`, never `_test` (pytest owns that) and never the
-   *  development one. `db_admin.py` refuses anything not ending in `_e2e`. */
+   *  development one. `db_admin.py` refuses anything not ending in `_e2e`.
+   *  Point it at your own server with E2E_DATABASE_URL. The fallback is the
+   *  stock `postgres`/`postgres` login on localhost (the README's throwaway
+   *  container), never anybody's real password. */
   databaseUrl:
     process.env.E2E_DATABASE_URL ??
-    "postgresql+psycopg://postgres:subhash@localhost:5432/easyapply_e2e",
+    "postgresql+psycopg://postgres:postgres@localhost:5432/easyapply_e2e",
 
   apiPort: 8100,
   /** Two web servers, because identity is a server-side environment variable

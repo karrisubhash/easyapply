@@ -403,14 +403,14 @@ From `services/api` (Git Bash):
 
 ```sh
 # Backend suite: its own database; the conftest refuses the dev DB
-TEST_DATABASE_URL=postgresql+psycopg://postgres:subhash@localhost:5432/easyapply_test_m \
+TEST_DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/easyapply_test_m \
 PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m pytest -p no:cacheprovider -o addopts="" -q
 
 # Migrations: fresh DB -> head, drift check, downgrade and upgrade
-DATABASE_URL=postgresql+psycopg://postgres:subhash@localhost:5432/<fresh_db> .venv/Scripts/python.exe -m alembic upgrade head
-DATABASE_URL=postgresql+psycopg://postgres:subhash@localhost:5432/<fresh_db> .venv/Scripts/python.exe -m alembic check
-DATABASE_URL=postgresql+psycopg://postgres:subhash@localhost:5432/<fresh_db> .venv/Scripts/python.exe -m alembic downgrade a3f19c7d4e52
-DATABASE_URL=postgresql+psycopg://postgres:subhash@localhost:5432/<fresh_db> .venv/Scripts/python.exe -m alembic upgrade head
+DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/<fresh_db> .venv/Scripts/python.exe -m alembic upgrade head
+DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/<fresh_db> .venv/Scripts/python.exe -m alembic check
+DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/<fresh_db> .venv/Scripts/python.exe -m alembic downgrade a3f19c7d4e52
+DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/<fresh_db> .venv/Scripts/python.exe -m alembic upgrade head
 
 # Benchmarks and evaluations (no provider calls)
 export PYTHONPATH=. PYTHONIOENCODING=utf-8

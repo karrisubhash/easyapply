@@ -182,7 +182,9 @@ and a production build of the web app (`apps/web/.next-ext-e2e`) on
 `127.0.0.1:3300` in `AUTH_MODE=dev-session` with this extension allowed. It
 seeds two accounts' confirmed profiles through the API, runs the browser
 suite, compares what the popup shows with what the API stored, and stops the
-servers. `EXT_E2E_SKIP_BUILD=1` reuses an existing build.
+servers. `EXT_E2E_SKIP_BUILD=1` reuses an existing build. Point it at your
+PostgreSQL server with `EXT_E2E_DATABASE_URL` (unset, it uses
+`postgres`/`postgres` on `localhost:5432`).
 
 `test:browser` builds the extension into `.artifacts/e2e-extension`, loads it
 into Playwright's Chromium (`npx playwright install chromium` if it is not
