@@ -2,6 +2,7 @@
 
 > Upload a resume once. EasyApply turns it into a structured, versioned profile, matches it against any job posting with **explainable, evidence-graded verdicts**, writes a **grounded tailored resume**, and pre-fills application forms from a Chrome extension. You review everything before it is submitted.
 
+[![CI](https://github.com/karrisubhash/easyapply/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karrisubhash/easyapply/actions/workflows/ci.yml)
 [![Staging](https://img.shields.io/badge/Staging-live-46E3B7?logo=render&logoColor=black)](https://easyapply-staging.onrender.com)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](#tech-stack)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](#tech-stack)
