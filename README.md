@@ -231,7 +231,7 @@ Counts from a local run on 2026-11-28: pytest collects **2,796** tests, and the 
 
 - `pytest` drops and recreates a separate `<your database>_test` database from the migrations on every run, so your development data is never touched (the database user needs permission to create databases).
 - `test:e2e` builds its own `easyapply_e2e` database, storage root and production build on ports 8100/3100/3101. It expects the API virtualenv at `services/api/.venv`; point it at your PostgreSQL server with `E2E_DATABASE_URL` (unset, it uses `postgres`/`postgres` on `localhost:5432`, as in the container above).
-- On Windows, check out with `core.autocrlf=false`: one benchmark test compares a frozen dataset file's SHA-256 byte for byte, and a CRLF checkout changes it.
+- The frozen evaluation datasets are checked out byte for byte on every OS (`.gitattributes`), because one benchmark test compares a dataset file's SHA-256; no `core.autocrlf` setting is needed on Windows. A clone made before that rule refreshes them once: delete `services/api/evaluation/datasets`, then `git checkout -- services/api/evaluation/datasets`.
 - Evaluation datasets and runners for matching, job structuring and tailoring live in [`services/api/evaluation/`](services/api/evaluation/README.md).
 
 ## Documentation

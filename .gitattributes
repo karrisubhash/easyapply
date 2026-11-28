@@ -1,2 +1,12 @@
 # Shell scripts run inside Linux containers: keep them LF whatever the checkout.
 *.sh text eol=lf
+
+# The frozen evaluation datasets are checked out byte for byte as committed, on
+# every OS and whatever core.autocrlf says. Tests pin some of them by SHA-256
+# (tests/test_declared_only_benchmarks.py) or compare their digest before and
+# after a rule change, and a CRLF checkout on Windows changed those bytes.
+services/api/evaluation/datasets/** -text
+
+# A PDF with no NUL bytes looks like text to git, and a CRLF checkout corrupts it
+# (it did: resume_profile_v1/resume.pdf). Never convert or text-diff one.
+*.pdf binary
