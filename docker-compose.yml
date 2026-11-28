@@ -1,22 +1,83 @@
-# EasyApply — local development services.
+# EasyApply — the whole stack on your machine: PostgreSQL, the API and the web app.
 #
-# Placeholder. Nothing is defined yet on purpose: milestone 0 is a single
-# in-process FastAPI app with no external dependencies.
+#   docker compose up --build        then open http://localhost:3000
+#   docker compose down -v           stop it and delete its database and documents
 #
-# PostgreSQL gets uncommented in the next milestone, once we have decided
-# what the schema is and why it is relational in the first place.
+# Local development only. Every value below is a non-secret development default:
+# the API runs with the development identity (everyone is DEV_USER_EMAIL, no
+# sign-in) and every AI stage off, so no key or account is needed. Ports are
+# published on 127.0.0.1 only — under the development identity, whoever can
+# reach the API or the web app is that user (docs/development.md, "Security notes").
 #
-# services:
-#   postgres:
-#     image: postgres:16
-#     environment:
-#       POSTGRES_USER: easyapply
-#       POSTGRES_PASSWORD: easyapply
-#       POSTGRES_DB: easyapply
-#     ports:
-#       - "5432:5432"
-#     volumes:
-#       - postgres_data:/var/lib/postgresql/data
-#
-# volumes:
-#   postgres_data:
+# Host ports default to 5432 / 8000 / 3000; set EASYAPPLY_DB_PORT,
+# EASYAPPLY_API_PORT or EASYAPPLY_WEB_PORT if one is taken.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: easyapply
+    ports:
+      # Published so pytest and the e2e suites on the host can use this server
+      # too (they create databases of their own beside `easyapply`).
+      - "127.0.0.1:${EASYAPPLY_DB_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d easyapply"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build:
+      context: services/api
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/easyapply
+      ENVIRONMENT: development
+      AUTH_MODE: development
+      DEV_USER_EMAIL: dev@easyapply.local
+      # The web container calls the API as http://api:8000; loopback hosts are
+      # always answered, any other name only when listed here.
+      API_ALLOWED_HOSTS: api
+      RESUME_STORAGE_ROOT: /var/lib/easyapply/resume-storage
+    # The schema is built by migrations only: migrate, then serve.
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    ports:
+      - "127.0.0.1:${EASYAPPLY_API_PORT:-8000}:8000"
+    volumes:
+      - api_storage:/var/lib/easyapply
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # Ready = database reachable, schema at the migration head, workers running.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 10s
+
+  web:
+    build:
+      # The web stage of the root Dockerfile: dependencies installed and the
+      # app built with `next build`. Served here with `next start`.
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    command: ["npm", "run", "start", "--workspace", "@easyapply/web", "--", "--hostname", "0.0.0.0", "--port", "3000"]
+    environment:
+      API_BASE_URL: http://api:8000
+      AUTH_MODE: development
+      DEV_USER_EMAIL: dev@easyapply.local
+    ports:
+      - "127.0.0.1:${EASYAPPLY_WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  api_storage:

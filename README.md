@@ -145,12 +145,24 @@ easyapply/
 
 ## Quick start
 
+### Everything in Docker
+
+```bash
+docker compose up --build          # PostgreSQL, the API (migrates on start) and the web app
+# web: http://localhost:3000 · API docs: http://127.0.0.1:8000/docs
+docker compose down -v             # stop, and delete its database and documents
+```
+
+[`docker-compose.yml`](docker-compose.yml) runs the development identity with the AI stages off, so there is no sign-in and no API key. Its ports are published on `127.0.0.1` only; set `EASYAPPLY_DB_PORT`, `EASYAPPLY_API_PORT` or `EASYAPPLY_WEB_PORT` if 5432, 8000 or 3000 is taken. The web container serves a production build (`next start`); for live reload, run the API and web app on your machine as below.
+
+### On your machine
+
 You need **PostgreSQL**, **Python 3.13** and **Node 22** (the versions the Docker image uses; [`docs/development.md`](docs/development.md) asks for Node 20+). Tesseract on `PATH` is optional and only needed to OCR scanned PDFs. No API key is needed: the AI stages are off by default.
 
 ```bash
-# 0. PostgreSQL: use a local install, or a throwaway container
-docker run -d --name easyapply-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=easyapply \
-  -p 127.0.0.1:5432:5432 postgres:16
+# 0. PostgreSQL: use a local install, or only the compose file's database
+#    (user postgres, password postgres, database easyapply, 127.0.0.1:5432)
+docker compose up -d db
 
 # 1. API (terminal 1)
 cd services/api
@@ -230,7 +242,7 @@ npm run test:browser --workspace @easyapply/extension     # the built extension 
 Counts from a local run on 2026-11-28: pytest collects **2,796** tests, and the web and extension Vitest suites pass **649** and **546** tests.
 
 - `pytest` drops and recreates a separate `<your database>_test` database from the migrations on every run, so your development data is never touched (the database user needs permission to create databases).
-- `test:e2e` builds its own `easyapply_e2e` database, storage root and production build on ports 8100/3100/3101. It expects the API virtualenv at `services/api/.venv`; point it at your PostgreSQL server with `E2E_DATABASE_URL` (unset, it uses `postgres`/`postgres` on `localhost:5432`, as in the container above).
+- `test:e2e` builds its own `easyapply_e2e` database, storage root and production build on ports 8100/3100/3101. It expects the API virtualenv at `services/api/.venv`; point it at your PostgreSQL server with `E2E_DATABASE_URL` (unset, it uses `postgres`/`postgres` on `localhost:5432`, as `docker compose up -d db` provides).
 - The frozen evaluation datasets are checked out byte for byte on every OS (`.gitattributes`), because one benchmark test compares a dataset file's SHA-256; no `core.autocrlf` setting is needed on Windows. A clone made before that rule refreshes them once: delete `services/api/evaluation/datasets`, then `git checkout -- services/api/evaluation/datasets`.
 - Evaluation datasets and runners for matching, job structuring and tailoring live in [`services/api/evaluation/`](services/api/evaluation/README.md).
 

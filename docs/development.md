@@ -26,10 +26,26 @@ easyapply/
 
 You need **PostgreSQL** and **Node 20+**. Everything else is in the repo.
 
+### Or everything in Docker
+
+```powershell
+docker compose up --build   # PostgreSQL, the API (migrated on start), the web app
+docker compose down -v      # stop it and delete its database and documents
+```
+
+`docker-compose.yml` serves the web app at http://localhost:3000 and the API at
+http://127.0.0.1:8000, both on loopback only, with the development identity
+and every AI stage off. The web container runs a production build (`next
+start`), so for live reload use the two terminals below. `docker compose up -d
+db` starts only its database (user and password `postgres`, database
+`easyapply`, `127.0.0.1:5432`), which the steps below can use instead of a
+local install. `EASYAPPLY_DB_PORT`, `EASYAPPLY_API_PORT` and
+`EASYAPPLY_WEB_PORT` move the host ports.
+
 ### First time only
 
 ```powershell
-# 1. A database for the app to live in.
+# 1. A database for the app to live in (not needed with `docker compose up -d db`).
 psql -U postgres -c "CREATE DATABASE easyapply"
 
 # 2. Point the API at it, in services\api\.env:
