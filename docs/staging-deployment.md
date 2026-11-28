@@ -7,21 +7,27 @@ Nothing here is a claim of production readiness.
 > **Status 2026-09-26 (evening, UTC): LIVE.** Real Microsoft Entra sign-in,
 > the web app and the staging extension were exercised end to end against the
 > public URL from a browser on the internet (§13) — including two accounts
-> isolated from each other and the failure cases. Identity is the owner's
-> **Microsoft Entra ID (workforce) directory**, not External ID: Microsoft
-> withdrew the no-card External ID trial and the owner has no card (§6). What a
+> isolated from each other and the failure cases. Identity is a
+> **Microsoft Entra ID (workforce) directory**, not External ID: an External ID
+> tenant could not be created without an Azure subscription (§6). What a
 > real tester still needs is in §15.
 
 | | |
 |---|---|
 | Public URL | **https://easyapply-staging.onrender.com** |
 | Platform | Render (free web service + free Postgres), region `virginia` (US East) |
-| Source | private GitHub repo `karrisubhash/easyapply`, branch `main` |
-| Render service | `easyapply-staging` — `srv-das0srfpn0mc73eclbc0` (re-created with Entra settings; the first, `srv-dartamojo6nc739brjl0`, was deleted) |
-| Render database | `easyapply-staging-db` — `dpg-dart3s3ncjis73f0hb3g-a`, PostgreSQL 18, **expires 2026-10-26** |
-| Identity | Microsoft Entra ID, tenant `3c8c5c0f-14d5-4f04-bec5-18052a32d8c5` ("Default Directory"), app `EasyApply Staging` `d9d86fc1-bd56-4923-8eb7-6579b35c2931` (`AUTH_MODE=entra`) — §6 |
+| Source | GitHub repo `karrisubhash/easyapply`, branch `main` |
+| Render service | `easyapply-staging` (re-created with Entra settings after the first service was deleted) |
+| Render database | `easyapply-staging-db`, PostgreSQL 18, **expires 2026-10-26** |
+| Identity | Microsoft Entra ID, tenant "Default Directory", app registration `EasyApply Staging` (`AUTH_MODE=entra`) — §6 |
 | Extension | unpacked staging build, id `jjhciekcmhmngciccfgignmmlgjknakk` (§7) |
 | Blueprint | [`render.yaml`](../render.yaml) (validated with `render blueprints validate`) |
+
+Account-specific identifiers are not kept in this public document: below,
+`<service-id>` is the Render service id (`srv-…`, in the dashboard URL or
+`render services list`), `<tenant-id>` the Directory (tenant) ID, `<client-id>`
+the app registration's Application (client) ID, and `<tenant-domain>` the
+directory's `*.onmicrosoft.com` domain (all three in the Entra admin center).
 
 ## 1. Why this platform and this shape
 
@@ -130,7 +136,7 @@ Render; they are not in git, this document, or any file.
 | `AUTH_MODE` | `entra` | web + API |
 | `IDENTITY_ASSERTION_SECRET` | secret (generated) | web + API (same value by design) |
 | `OPERATOR_API_TOKEN` | secret (generated) | web + API |
-| `ENTRA_TENANT_ID`, `ENTRA_ISSUER` | `3c8c5c0f-14d5-4f04-bec5-18052a32d8c5`, `https://login.microsoftonline.com/3c8c5c0f-14d5-4f04-bec5-18052a32d8c5/v2.0` (checked against the tenant's discovery document) | web + API |
+| `ENTRA_TENANT_ID`, `ENTRA_ISSUER` | `<tenant-id>`, `https://login.microsoftonline.com/<tenant-id>/v2.0` (checked against the tenant's discovery document) | web + API |
 | `ENVIRONMENT` | `production` (development identity refused, operator API closed without token) | API |
 | `DATABASE_URL` | Render **internal** connection string (rewritten to `postgresql+psycopg://` and given `connect_timeout=10` by the entrypoint) | API |
 | `STORAGE_BACKEND` | `database` | API |
@@ -141,7 +147,7 @@ Render; they are not in git, this document, or any file.
 | `API_BASE_URL` | `http://127.0.0.1:8000` (same container) | web |
 | `APP_ORIGIN` | `https://easyapply-staging.onrender.com` | web |
 | `PROXY_ALLOWED_HOSTS` | `easyapply-staging.onrender.com` | web |
-| `ENTRA_AUTHORITY`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET` | `https://login.microsoftonline.com/3c8c5c0f-14d5-4f04-bec5-18052a32d8c5/v2.0`, `d9d86fc1-bd56-4923-8eb7-6579b35c2931`, secret (created by `az ad app credential reset`, **expires 2027-09-26**; server-side only) | web |
+| `ENTRA_AUTHORITY`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET` | `https://login.microsoftonline.com/<tenant-id>/v2.0`, `<client-id>`, secret (created by `az ad app credential reset`, **expires 2027-09-26**; server-side only) | web |
 | `PROXY_ALLOWED_EXTENSION_IDS` | `jjhciekcmhmngciccfgignmmlgjknakk` | web |
 | `NEXT_TELEMETRY_DISABLED` | `1` | web |
 
@@ -156,8 +162,8 @@ or in the dashboard (Service → Environment).
 
 | | |
 |---|---|
-| Tenant | `3c8c5c0f-14d5-4f04-bec5-18052a32d8c5` — "Default Directory", `karrisubhash643gmail.onmicrosoft.com`, a **workforce** Microsoft Entra ID tenant (Entra ID Free; no Azure subscription). The owner's account is its Global Administrator. |
-| App registration | `EasyApply Staging`, client id `d9d86fc1-bd56-4923-8eb7-6579b35c2931`, single tenant (`AzureADMyOrg`) |
+| Tenant | `<tenant-id>` — "Default Directory", `<tenant-domain>`, a **workforce** Microsoft Entra ID tenant (Entra ID Free; no Azure subscription). The owner's account is its Global Administrator. |
+| App registration | `EasyApply Staging`, client id `<client-id>`, single tenant (`AzureADMyOrg`) |
 | Redirect URIs (Web) | `https://easyapply-staging.onrender.com/api/auth/callback`, `https://easyapply-staging.onrender.com/signed-out` |
 | Permissions | Microsoft Graph delegated `openid`, `profile`, `email`; **admin consent granted** |
 | Token configuration | `email` optional claim on the ID token |
@@ -174,13 +180,13 @@ document's `issuer` equals `ENTRA_ISSUER` exactly. The account key stays
 **How it came to be a workforce tenant, not External ID** (the code was built
 and locally verified for External ID):
 
-1. The owner's personal Microsoft account first had **no Azure directory at all**.
+1. The Microsoft account used had **no Azure directory at all** at first.
 2. `https://aka.ms/ciam-free-trial` now redirects to the Azure free-account page.
 3. The External ID VS Code extension's "Set up a free trial" called
    `PUT https://main.b2cadmin.ext.azure.com/api/tenants/CreateCIAMTrialDirectoryAsync/easyapplystaging.onmicrosoft.com`
    → **HTTP 404 "The resource you are looking for has been removed"** (17:12 UTC).
-4. The Azure free account needs a card; the owner has none. The owner signed up
-   for **Azure for Students**; that created the Default Directory, but **no
+4. The Azure free account needs a payment card, so it was not used. Signing up
+   for **Azure for Students** created the Default Directory, but **no
    subscription appeared** (`az account list --all` empty), so an External ID
    tenant (which must link to a subscription) still could not be created.
 5. A workforce tenant needs no subscription, and it is real Microsoft sign-in.
@@ -239,13 +245,13 @@ Render retains free-tier logs briefly; there is no external log shipping.
 ```
 # deploy the current main (auto-deploy is off on purpose)
 git push origin main
-render deploys create srv-das0srfpn0mc73eclbc0 --wait
+render deploys create <service-id> --wait
 
 # restart without a build
-render restart srv-das0srfpn0mc73eclbc0
+render restart <service-id>
 
 # rollback: redeploy an earlier commit
-render deploys create srv-das0srfpn0mc73eclbc0 --commit <sha> --wait
+render deploys create <service-id> --commit <sha> --wait
 ```
 
 Migrations run at start and are additive in this revision; a rollback past a
@@ -255,11 +261,11 @@ would be lost — f1a9d3c5b7e2, a7c3e5f19b20).
 ## 11. Teardown
 
 ```
-render services delete srv-das0srfpn0mc73eclbc0 --confirm
+render services delete <service-id> --confirm
 render postgres delete easyapply-staging-db --confirm      # deletes all staging data
-az ad app delete --id d9d86fc1-bd56-4923-8eb7-6579b35c2931
-az ad user delete --id staging-tester-a@karrisubhash643gmail.onmicrosoft.com
-az ad user delete --id staging-tester-b@karrisubhash643gmail.onmicrosoft.com
+az ad app delete --id <client-id>
+az ad user delete --id staging-tester-a@<tenant-domain>
+az ad user delete --id staging-tester-b@<tenant-domain>
 ```
 
 Keep the Default Directory itself — it is the owner's account directory, not
@@ -386,7 +392,7 @@ staging deployment itself (table above).
 
 1. **An account for them** in the tenant (§6), one of:
    - *Member account (the tested path):*
-     `az ad user create --display-name "<Name>" --user-principal-name <name>@karrisubhash643gmail.onmicrosoft.com --password <temporary> --force-change-password-next-sign-in true`,
+     `az ad user create --display-name "<Name>" --user-principal-name <name>@<tenant-domain> --password <temporary> --force-change-password-next-sign-in true`,
      then send the username and temporary password privately; they choose their
      own password at first sign-in.
    - *Guest with their own email (not yet exercised):* a Microsoft Graph
