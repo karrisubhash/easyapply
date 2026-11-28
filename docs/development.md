@@ -7,24 +7,30 @@ Detailed local setup, authentication modes, security notes and test commands. Fo
 ```
 easyapply/
 ├── apps/
-│   ├── web/                  # Next.js (later)
+│   ├── web/                  # Next.js web app: the UI, the API proxy and sign-in; Vitest + Playwright e2e
 │   └── extension/            # Chrome extension (MV3): capture, match, tailor, prepare the form (Greenhouse, Lever)
 ├── services/
-│   └── api/                  # FastAPI
+│   └── api/                  # FastAPI: app/, alembic/ (migrations), tests/, evaluation/ (benchmark datasets), deploy/
 ├── packages/
-│   └── shared/               # Shared types/contracts (later)
+│   └── shared/               # TypeScript API types generated from the OpenAPI schema + shared UI wording
+├── deploy/
+│   └── staging/              # staging container start script, Render setup helper, smoke checks
 ├── infrastructure/
-│   └── terraform/            # Azure infrastructure (later)
-├── docs/
-├── tests/
-├── .gitignore
-├── README.md
-└── docker-compose.yml
+│   └── terraform/            # Azure infrastructure (later; only a .gitkeep today)
+├── docs/                     # design notes and dated reports
+├── tests/                    # placeholder (only a .gitkeep); each package keeps its own tests
+├── Dockerfile                # single-container staging image (Next.js + FastAPI)
+├── docker-compose.yml        # local stack: PostgreSQL, the API, the web app
+├── render.yaml               # Render Blueprint for staging
+├── package.json              # npm workspaces: apps/*, packages/*
+├── PROJECT.md                # full technical reference
+└── README.md
 ```
 
 ## Running it
 
-You need **PostgreSQL** and **Node 20+**. Everything else is in the repo.
+You need **PostgreSQL**, **Python 3.13** and **Node 20+** (the Docker images use
+Python 3.13 and Node 22). Everything else is in the repo.
 
 ### Or everything in Docker
 
@@ -109,7 +115,9 @@ The web app decides who a request is for in one place,
   assertion to the API, which keys accounts by the Entra object id, never by
   email. The production mode; see `apps/web/.env.example` and
   `services/api/.env.example`. Verified locally against a provider shaped like
-  External ID; **no real tenant has been configured or tested yet.**
+  External ID, and live on staging against a workforce Microsoft Entra ID
+  tenant ([docs/staging-deployment.md](staging-deployment.md)); no External ID
+  tenant has been configured yet.
 
 Both the web UI and the Chrome extension present the same browser session and
 never hold a credential. Design, session lifetime and logout, and the tenant
@@ -117,7 +125,8 @@ setup steps: [docs/authentication.md](authentication.md).
 
 ### Security notes
 
-That header is the whole of identity as far as the API is concerned: whoever
+In `development` mode the identity is one header, `X-Dev-User-Email`, which the
+proxy attaches. That header is the whole of identity as far as the API is concerned: whoever
 can reach the API can claim to be anyone, and in `development` mode whoever can
 reach the web app is `DEV_USER_EMAIL`. Everything below exists so that stays
 true only on your own machine. A `dev-session` session narrows who is attached;
@@ -265,15 +274,17 @@ It reports rather than asserts: see `services/api/evaluation/README.md`.
 ## Job Intelligence
 
 A job posting as a domain: `POST /api/v1/jobs` accepts a normalized scrape (the
-Chrome extension in `apps/extension` produces one from a Greenhouse posting; the
+Chrome extension in `apps/extension` produces one from a Greenhouse or Lever posting; the
 web app's job form posts the same payload), validates and
 deterministically normalizes it, deduplicates by source identity, and
 structures its description into required/preferred skills, experience,
 education, certifications, responsibilities, technologies and qualifications —
 every item with a citation back into the description.
 
-Processing is synchronous today: no AI reads a job yet, so there is nothing
-slow enough to need a queue. See
+Processing is synchronous: `POST /api/v1/jobs` structures the posting inside the
+request. The default structurer is deterministic and fast enough not to need a
+queue; the optional AI structurer (`JOB_AI_ENABLED`, off by default) runs in
+the request too. See
 [docs/job-intelligence.md](job-intelligence.md) for the identity policy,
 the raw/normalized/structured split, the processing state machine, and the
 security posture around treating a job posting as untrusted content — including
@@ -297,7 +308,7 @@ date, which is what makes it reproducible and what makes re-requesting it free.
 Evidence is graded — declared and corroborated, demonstrated in paid work,
 declared only, merely mentioned — and the bar a requirement sets is read from
 its own wording, so "Kubernetes" and "Kubernetes in production" are not the
-same question. `matching_v3` is the current rules; every change since v1 was
+same question. `matching_v5_1` is the current rules; every change since v1 was
 forced by the real-data benchmark rather than by the rule-level suite.
 
 See [docs/matching.md](matching.md) for the normalization rules and the
@@ -344,7 +355,7 @@ per-user rollout that exists so trying it is not an experiment run on everyone.
 
 Profile domain, Profile REST API, the Resume Intelligence vertical slice with
 reliable asynchronous processing behind it, Job Intelligence — the job domain,
-its API, and a web form that posts the same payload the Chrome extension will —
+its API, and a web form that posts the same payload the Chrome extension does —
 the deterministic matching engine on top of both, and Resume Tailoring end to
 end through a downloadable artifact.
 
@@ -366,6 +377,9 @@ review — filling only approved, empty text fields, never a sensitive question,
 and never submitting. Loading it: [apps/extension/README.md](../apps/extension/README.md);
 design and limitations: [docs/chrome-extension.md](chrome-extension.md).
 
+Deployed to a free-tier staging environment on Render with real Microsoft Entra
+sign-in: [docs/staging-deployment.md](staging-deployment.md).
+
 Not done: extension support beyond Greenhouse and Lever, an evaluation set for
-the AI generator, a real Entra External ID tenant (real sign-in is built and
-verified against a local provider only), and deployment.
+the AI generator, an Entra External ID tenant (staging uses a workforce Entra
+ID tenant, without self-service sign-up), and production deployment.
