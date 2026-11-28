@@ -21,7 +21,7 @@
     "@types/node": "^22.13.1",
     "esbuild": "^0.28.2",
     "jsdom": "^26.0.0",
-    "typescript": "^5.9.0",
+    "typescript": "^7.0.2",
     "vitest": "^3.0.5"
   }
 }
