@@ -1,0 +1,37 @@
+# Dependency update pull requests, weekly. Minor and patch updates of each
+# ecosystem arrive as one grouped pull request; a major update gets its own.
+version: 2
+updates:
+  # The API. requirements*.txt list the direct dependencies (unpinned on
+  # purpose); deploy/constraints.txt pins the versions the Docker images
+  # install and the test suite passed with, so that is where bumps land.
+  - package-ecosystem: pip
+    directories:
+      - /services/api
+      - /services/api/deploy
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+
+  # One npm workspace (apps/web, apps/extension, packages/shared) with a single
+  # lockfile at the repository root.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
