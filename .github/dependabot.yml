@@ -4,11 +4,11 @@ version: 2
 updates:
   # The API. requirements*.txt list the direct dependencies (unpinned on
   # purpose); deploy/constraints.txt pins the versions the Docker images
-  # install and the test suite passed with, so that is where bumps land.
+  # install and CI tests, so that is where bumps land. Scanning /services/api
+  # already updates deploy/constraints.txt; listing /services/api/deploy as
+  # well opened every pip pull request twice.
   - package-ecosystem: pip
-    directories:
-      - /services/api
-      - /services/api/deploy
+    directory: /services/api
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
