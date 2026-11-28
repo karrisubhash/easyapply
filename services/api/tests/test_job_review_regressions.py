@@ -7,8 +7,6 @@ realistic postings against the baseline before release.
 
 from __future__ import annotations
 
-import time
-
 import pytest
 
 from app.services.job.structuring import DeterministicJobStructurer, _next_non_empty_lines
@@ -280,23 +278,52 @@ def test_the_next_non_empty_line_is_found_for_every_line():
     assert _next_non_empty_lines(["a", "", " ", "b", "c", ""]) == ["b", "b", "b", "c", None, None]
 
 
-def test_the_look_ahead_adds_no_per_line_cost():
+class _CountingLines(list):
+    """The description's lines, counting every line handed out — by index, by
+    slice (each line in the copy) or by iteration."""
+
+    def __init__(self, lines):
+        super().__init__(lines)
+        self.reads = 0
+
+    def __getitem__(self, key):
+        value = super().__getitem__(key)
+        self.reads += len(value) if isinstance(key, slice) else 1
+        return value
+
+    def __iter__(self):
+        for line in super().__iter__():
+            self.reads += 1
+            yield line
+
+
+def test_the_look_ahead_adds_no_per_line_cost(monkeypatch):
     """The look-ahead runs only for heading-shaped (unbulleted) lines. It used to
     rescan the rest of the description for each one — quadratic, 1.3 s at the
-    50,000-character limit — so the unbulleted reading of a long list cost
-    about twice the bulleted one. Linear, the two cost the same."""
+    50,000-character limit. Linear, twice the lines cost twice the work.
 
-    def best_of_three(text: str) -> float:
-        best = float("inf")
-        for _ in range(3):
-            started = time.perf_counter()
-            DeterministicJobStructurer()._read(text)
-            best = min(best, time.perf_counter() - started)
-        return best
+    Counted, not timed: this compared two wall-clock timings within 40%, which
+    failed whenever the machine was busy (it did in full-suite runs). Reading
+    the lines is the work a rescan multiplies, and a count does not depend on
+    the machine.
+    """
+    from app.services.job import structuring
 
-    unbulleted = best_of_three("Requirements\n" + "Abc\n" * 12_000)
-    bulleted = best_of_three("Requirements\n" + "- Abc\n" * 12_000)
-    assert unbulleted < 1.4 * bulleted
+    read_lines: list[_CountingLines] = []
+    unglue = structuring._unglue_headings
+
+    def counted(lines):
+        read_lines.append(_CountingLines(unglue(lines)))
+        return read_lines[-1]
+
+    monkeypatch.setattr(structuring, "_unglue_headings", counted)
+
+    def reads(line_count: int) -> int:
+        DeterministicJobStructurer()._read("Requirements\n" + "Abc\n" * line_count)
+        return read_lines[-1].reads
+
+    small, large = reads(2_000), reads(4_000)
+    assert 0 < small and large <= 2 * small, (small, large)
 
 
 def test_bonus_under_compensation_is_still_a_pay_line():
