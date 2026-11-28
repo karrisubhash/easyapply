@@ -261,6 +261,10 @@ Counts from a local run on 2026-11-28: pytest collects **2,796** tests, and the 
 | Staging deployment | [`docs/staging-deployment.md`](docs/staging-deployment.md) |
 | Full technical reference | [`PROJECT.md`](PROJECT.md) |
 
+## Credits
+
+Designed and built by Subhash Karri. Code review by Charan Vuda.
+
 ## Roadmap
 
 - Extension adapters for job sites beyond Greenhouse and Lever.
