@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: easyapply
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      # The suite never uses this database itself: it drops and recreates
+      # easyapply_test from the migrations (tests/conftest.py).
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/easyapply
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            services/api/requirements.txt
+            services/api/requirements-dev.txt
+            services/api/deploy/constraints.txt
+      - name: Install dependencies (at the versions the Docker images use)
+        run: pip install -r requirements-dev.txt -c deploy/constraints.txt
+      - name: pytest
+        run: pytest -rfE
+
+  web:
+    name: Web (typecheck, lint, Vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck --workspace @easyapply/web
+      - run: npm run lint --workspace @easyapply/web
+      - run: npm run test --workspace @easyapply/web
+
+  extension:
+    name: Extension (typecheck, Vitest, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck --workspace @easyapply/extension
+      - run: npm run test --workspace @easyapply/extension
+      - run: npm run build --workspace @easyapply/extension
