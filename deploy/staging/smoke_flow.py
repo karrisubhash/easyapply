@@ -5,7 +5,7 @@ upload resume -> processing completes -> confirm profile -> save job -> requirem
 -> match -> tailor -> download DOCX. Prints one line per step; exits non-zero on the
 first failure. `--check-artifact RUN_ID SHA` re-downloads an artifact (persistence).
 
-    python deploy/staging/smoke_flow.py --base https://easyapply-staging.onrender.com \
+    python deploy/staging/smoke_flow.py --base https://easyapply-staging-yw0r.onrender.com \
         --cookie "<the session cookie, name=value>" [--resume path.pdf]
 
 Without --cookie it works only against a development-identity build. The default

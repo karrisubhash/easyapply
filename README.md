@@ -3,7 +3,7 @@
 > Upload a resume once. EasyApply turns it into a structured, versioned profile, matches it against any job posting with **explainable, evidence-graded verdicts**, writes a **grounded tailored resume**, and pre-fills application forms from a Chrome extension. You review everything before it is submitted.
 
 [![CI](https://github.com/karrisubhash/easyapply/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karrisubhash/easyapply/actions/workflows/ci.yml)
-[![Staging](https://img.shields.io/badge/Staging-live-46E3B7?logo=render&logoColor=black)](https://easyapply-staging.onrender.com)
+[![Staging](https://img.shields.io/badge/Staging-live-46E3B7?logo=render&logoColor=black)](https://easyapply-staging-yw0r.onrender.com)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](#tech-stack)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](#tech-stack)
 [![Next.js](https://img.shields.io/badge/Next.js_15-000000?logo=nextdotjs&logoColor=white)](#tech-stack)
@@ -11,7 +11,7 @@
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](#live-demo-staging)
 [![API tests](https://img.shields.io/badge/pytest-2,700%2B_tests-0A9EDC?logo=pytest&logoColor=white)](#testing)
 
-**Live (staging):** https://easyapply-staging.onrender.com — see [Live demo](#live-demo-staging) for what to expect.
+**Live (staging):** https://easyapply-staging-yw0r.onrender.com — see [Live demo](#live-demo-staging) for what to expect.
 
 ---
 
@@ -57,7 +57,7 @@ Captured from a local run (development identity, AI stages off) using the invent
 
 ## Live demo (staging)
 
-**https://easyapply-staging.onrender.com** — a free-tier Render deployment described by [`render.yaml`](render.yaml). It is a staging environment, not production.
+**https://easyapply-staging-yw0r.onrender.com** — a free-tier Render deployment described by [`render.yaml`](render.yaml). It is a staging environment, not production.
 
 - **Sign-in is required.** Staging signs in against a Microsoft Entra ID tenant without self-service sign-up ([staging notes](docs/staging-deployment.md)), so visitors without an invited account see only the sign-in page.
 - **It sleeps when idle.** The first request after a quiet period can take a minute or more while the free instance starts.

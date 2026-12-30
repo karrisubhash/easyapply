@@ -14,7 +14,7 @@ Nothing here is a claim of production readiness.
 
 | | |
 |---|---|
-| Public URL | **https://easyapply-staging.onrender.com** |
+| Public URL | **https://easyapply-staging-yw0r.onrender.com** |
 | Platform | Render (free web service + free Postgres), region `virginia` (US East) |
 | Source | GitHub repo `karrisubhash/easyapply`, branch `main` |
 | Render service | `easyapply-staging` (re-created with Entra settings after the first service was deleted) |
@@ -54,7 +54,7 @@ extension workflow, the auth architecture, profile and job models — is unchang
 
 ```
  tester's browser / Chrome extension
-          │  https://easyapply-staging.onrender.com   (Render edge: TLS, HTTP→HTTPS)
+          │  https://easyapply-staging-yw0r.onrender.com   (Render edge: TLS, HTTP→HTTPS)
           ▼
  ┌──────────── easyapply-staging  (free web service, one container) ────────────┐
  │  Next.js  0.0.0.0:$PORT                                                       │
@@ -145,8 +145,8 @@ Render; they are not in git, this document, or any file.
 | `RESUME_AI_ENABLED`, `JOB_AI_ENABLED`, `TAILORING_AI_ENABLED` | `false` — deterministic only; no model key is configured anywhere | API |
 | `SESSION_SECRET` | secret (generated) | web |
 | `API_BASE_URL` | `http://127.0.0.1:8000` (same container) | web |
-| `APP_ORIGIN` | `https://easyapply-staging.onrender.com` | web |
-| `PROXY_ALLOWED_HOSTS` | `easyapply-staging.onrender.com` | web |
+| `APP_ORIGIN` | `https://easyapply-staging-yw0r.onrender.com` | web |
+| `PROXY_ALLOWED_HOSTS` | `easyapply-staging-yw0r.onrender.com` | web |
 | `ENTRA_AUTHORITY`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET` | `https://login.microsoftonline.com/<tenant-id>/v2.0`, `<client-id>`, secret (created by `az ad app credential reset`, **expires 2027-09-26**; server-side only) | web |
 | `PROXY_ALLOWED_EXTENSION_IDS` | `jjhciekcmhmngciccfgignmmlgjknakk` | web |
 | `NEXT_TELEMETRY_DISABLED` | `1` | web |
@@ -164,7 +164,7 @@ or in the dashboard (Service → Environment).
 |---|---|
 | Tenant | `<tenant-id>` — "Default Directory", `<tenant-domain>`, a **workforce** Microsoft Entra ID tenant (Entra ID Free; no Azure subscription). The owner's account is its Global Administrator. |
 | App registration | `EasyApply Staging`, client id `<client-id>`, single tenant (`AzureADMyOrg`) |
-| Redirect URIs (Web) | `https://easyapply-staging.onrender.com/api/auth/callback`, `https://easyapply-staging.onrender.com/signed-out` |
+| Redirect URIs (Web) | `https://easyapply-staging-yw0r.onrender.com/api/auth/callback`, `https://easyapply-staging-yw0r.onrender.com/signed-out` |
 | Permissions | Microsoft Graph delegated `openid`, `profile`, `email`; **admin consent granted** |
 | Token configuration | `email` optional claim on the ID token |
 | App role | `EasyApply.Operator` (assigned to nobody) |
@@ -206,12 +206,12 @@ be the tenant's GUID; ENTRA_ISSUER must be the tenant's https token issuer"*,
 
 ```
 cd apps/extension
-EASYAPPLY_WEB_URL=https://easyapply-staging.onrender.com node scripts/build.mjs --out .artifacts/staging
+EASYAPPLY_WEB_URL=https://easyapply-staging-yw0r.onrender.com node scripts/build.mjs --out .artifacts/staging
 ```
 
 - Output `apps/extension/.artifacts/staging/` (gitignored), zipped without source
   maps as `apps/extension/.artifacts/easyapply-extension-staging.zip`.
-- Host permissions: the three job-board patterns + `https://easyapply-staging.onrender.com/*`.
+- Host permissions: the three job-board patterns + `https://easyapply-staging-yw0r.onrender.com/*`.
   No localhost anywhere in the bundle; no credential or secret name in it.
 - Id `jjhciekcmhmngciccfgignmmlgjknakk` — fixed by the public `key` in
   `src/manifest.json` (derived and checked), and the only id in
@@ -220,7 +220,7 @@ EASYAPPLY_WEB_URL=https://easyapply-staging.onrender.com node scripts/build.mjs 
 
 **Install (tester):** unzip → `chrome://extensions` → enable **Developer mode**
 → **Load unpacked** → select the unzipped `easyapply-extension-staging` folder →
-pin EasyApply. Sign in on https://easyapply-staging.onrender.com in the same
+pin EasyApply. Sign in on https://easyapply-staging-yw0r.onrender.com in the same
 Chrome profile first; the extension uses that browser session and holds no
 credentials of its own.
 
@@ -280,7 +280,7 @@ new origin in the Entra app registration.
 
 ## 13. Test results (2026-09-26)
 
-**Live, against https://easyapply-staging.onrender.com** (headless Chromium with
+**Live, against https://easyapply-staging-yw0r.onrender.com** (headless Chromium with
 the staging extension loaded, from the development machine over the public
 internet; real Microsoft sign-in; `deploy/staging/live_check.mjs`):
 
@@ -397,7 +397,7 @@ staging deployment itself (table above).
      own password at first sign-in.
    - *Guest with their own email (not yet exercised):* a Microsoft Graph
      invitation (`POST /v1.0/invitations`, redirect
-     `https://easyapply-staging.onrender.com`); they accept by email and sign in
+     `https://easyapply-staging-yw0r.onrender.com`); they accept by email and sign in
      with a one-time passcode or their own Microsoft/Google account.
 2. **Send them:** the URL; `apps/extension/.artifacts/easyapply-extension-staging.zip`
    with §7's install steps; and three notes — open the web app first (it may take

@@ -24,7 +24,7 @@ if (!process.env.STAGING_CHECK_DIR || !process.env.STAGING_USERS_FILE) {
   process.exit(2);
 }
 const SP = process.env.STAGING_CHECK_DIR;
-const BASE = process.env.STAGING_URL ?? "https://easyapply-staging.onrender.com";
+const BASE = process.env.STAGING_URL ?? "https://easyapply-staging-yw0r.onrender.com";
 const EXT_DIR = join(REPO, "apps/extension/.artifacts/staging");
 const EXT_ID = "jjhciekcmhmngciccfgignmmlgjknakk";
 const RESUME = join(REPO, "services/api/evaluation/datasets/resume_profile_v1/resume.pdf");

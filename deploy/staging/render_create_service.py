@@ -24,7 +24,7 @@ import subprocess
 import sys
 
 RENDER = os.environ.get("RENDER_CLI", "render")
-ORIGIN_HOST = "easyapply-staging.onrender.com"
+ORIGIN_HOST = "easyapply-staging-yw0r.onrender.com"
 
 
 def render(*args: str) -> str:

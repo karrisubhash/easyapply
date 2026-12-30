@@ -89,9 +89,9 @@ services:
       # Exactly as users reach it. If Render assigns another hostname, change
       # both, and the redirect URIs in the Entra app registration.
       - key: APP_ORIGIN
-        value: https://easyapply-staging.onrender.com
+        value: https://easyapply-staging-yw0r.onrender.com
       - key: PROXY_ALLOWED_HOSTS
-        value: easyapply-staging.onrender.com
+        value: easyapply-staging-yw0r.onrender.com
       - key: ENTRA_AUTHORITY
         sync: false
       - key: ENTRA_CLIENT_ID
